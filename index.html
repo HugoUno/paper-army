@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>萬紙千軍</title>
+<meta name="claude:search" content="萬紙千軍是一款可以直接在瀏覽器玩的 3D 割草動作遊戲。玩家是掌燈人，在紙做的千燈谷裡用長槍、銅鐘或雙刃對抗一整支摺紙大軍，點火延燒、奪回四座燈樓、打倒敵將和頭目。有三位角色、劇情戰場、三分鐘限時亂鬥、三種難度，支援鍵盤滑鼠、手把和觸控。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2a1a33">
+<meta name="description" content="一整支紙做的軍隊來了，你手上有一把火。免費 3D 割草遊戲，3 位角色、3 種武器，不用下載，打開瀏覽器就能玩。">
+<link rel="canonical" href="https://hugouno.github.io/paper-army/">
+<link rel="icon" type="image/png" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="萬紙千軍">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://hugouno.github.io/paper-army/">
+<meta property="og:title" content="萬紙千軍：3D 割草遊戲，瀏覽器直接玩">
+<meta property="og:description" content="一整支紙做的軍隊來了，你手上有一把火。免費 3D 割草遊戲，3 位角色、3 種武器，不用下載，打開瀏覽器就能玩。">
+<meta property="og:image" content="https://hugouno.github.io/paper-army/img/cover.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="掌燈人用長槍重擊地面，火焰燒向一整群紙兵">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=WDXL+Lubrifont+TC&display=swap">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<div id="app" data-screen="title" class="loading">
+<canvas id="view" aria-label="遊戲畫面" tabindex="-1"></canvas>
+<div id="fade"></div>
+<section class="screen" id="s-title">
+<h1 class="logo" aria-label="萬紙千軍"><span><b>萬</b></span><span><b>紙</b></span><span><b>千</b></span><span><b>軍</b></span></h1>
+<div class="title-side">
+<p class="lead">一整支紙做的軍隊來了。<br>你手上有一把火。</p>
+<nav class="menu" aria-label="主選單">
+<button data-act="story" class="strip big" disabled><b>千燈谷之戰</b><span>奪回四座燈樓，攻進裁天閣</span></button>
+<button data-act="rush" class="strip" disabled><b>三分亂鬥</b><span>三分鐘，看你能燒多少</span></button>
+<div class="pair"><button data-act="book" class="strip slim"><b>燈譜 <small id="bk-n"></small></b></button><button data-act="help" class="strip slim"><b>操作和設定</b></button></div>
+</nav>
+<p id="load" role="status">正在摺紙…</p>
+<p id="best"></p>
+</div>
+</section>
+<section class="screen" id="s-select" aria-label="選擇掌燈人">
+<div class="pick">
+<div class="who"><h2 id="pk-name"></h2><p id="pk-title"></p></div>
+<p id="pk-quote"></p>
+<p id="pk-desc"></p>
+<dl class="stats" id="pk-stats"></dl>
+<div class="tabs" id="pk-tabs" role="radiogroup" aria-label="掌燈人"></div>
+<div class="diff" id="pk-diff" role="radiogroup" aria-label="難度"></div>
+<p id="pk-dd"></p>
+<p id="pk-best"></p>
+<div class="row"><button data-act="go" class="seal">出陣</button><button data-act="back" class="plain">返回</button></div>
+</div>
+</section>
+<section id="hud" aria-hidden="true">
+<div class="me">
+<div class="tag" id="h-name"></div>
+<div class="bars">
+<div class="hp" id="h-hp"><i class="lag"></i><i class="now"></i><b></b></div>
+<div class="gauge" id="h-ga"><i><s></s></i><i><s></s></i><i><s></s></i><span id="h-ult"></span></div>
+<div class="fire" id="h-fire"><span>火勢</span><i><s></s></i></div>
+</div>
+</div>
+<div class="top">
+<div class="goal" id="h-goal"></div>
+<div class="clock" id="h-clock"></div>
+<div class="foe" id="h-foe"><div class="nm"><b></b><span></span></div><div class="hp"><i class="lag"></i><i class="now"></i></div><div class="ar"><i></i></div></div>
+</div>
+<div class="mapbox"><canvas id="h-map" width="280" height="280"></canvas><div class="wind" id="h-wind"><i></i><span></span></div></div>
+<div class="ko"><b id="h-ko">0</b><span>擊倒</span></div>
+<div class="combo" id="h-combo"><b></b><span>連擊</span></div>
+<div class="chain" id="h-chain"><b></b><span>延燒</span></div>
+<div class="mark" id="h-mark"><i></i><span></span></div>
+<div class="prompt" id="h-prompt">重擊<small></small></div>
+<div class="learn only-keys" id="h-learn"></div>
+<div class="mile" id="h-mile"></div>
+</section>
+<div class="banner" id="banner" aria-live="polite"><b></b><span></span></div>
+<div class="talk" id="talk" aria-live="polite"><b></b><span></span></div>
+<div class="skip" id="skip"><span class="only-keys">按空白鍵跳過</span><span class="only-touch">點一下畫面跳過</span></div>
+<div class="toast" id="toast" role="status"></div>
+<div id="touch">
+<div class="stick" id="stick"><i></i></div>
+<button class="tb l" data-k="light">輕擊</button><button class="tb h" data-k="heavy">重擊</button><button class="tb j" data-k="jump">跳</button><button class="tb d" data-k="dodge">閃</button><button class="tb u" data-k="ult">燎原</button><button class="tb k" data-k="lock">鎖定</button><button class="tb p" data-k="pause" aria-label="暫停">停</button>
+</div>
+<section class="screen veil" id="s-cards" aria-label="選一支燈籤"><h2>抽一支燈籤</h2><div class="cards" id="cards"></div><p class="hint only-keys">按 1、2、3 或點選</p><p class="hint only-touch">點選 1 支</p></section>
+<section class="screen veil" id="s-pause" aria-label="暫停">
+<div class="sheet">
+<h2 id="ps-h">暫停</h2>
+<div class="cols">
+<div>
+<h3>操作</h3>
+<table class="keys only-keys" id="keys"></table>
+<p class="only-touch">在左半邊拖曳可以移動，在右半邊拖曳可以轉視角。其他動作用右下角的按鈕。</p>
+</div>
+<div>
+<h3>設定</h3>
+<label class="set">音樂<input type="range" id="v-m" min="0" max="1" step="0.05"></label>
+<label class="set">音效<input type="range" id="v-s" min="0" max="1" step="0.05"></label>
+<label class="set">轉視角速度<input type="range" id="v-c" min="0.4" max="2" step="0.1"></label>
+<label class="set">畫面震動<input type="range" id="v-k" min="0" max="1" step="0.1"></label>
+<label class="set">畫質<select id="v-q"><option value="auto">自動</option><option value="3">極高</option><option value="2">高</option><option value="1">中</option><option value="0">低</option></select></label>
+<h3>招式：先輕擊，再重擊</h3>
+<table class="keys" id="moves"></table>
+<p class="note" id="combo-note"></p>
+</div>
+</div>
+<div class="row"><button data-act="resume" class="seal" id="ps-ok">繼續</button><button data-act="retry" class="plain ingame">重新開始</button><button data-act="quit" class="plain ingame">回到標題</button></div>
+</div>
+</section>
+<section class="screen veil" id="s-book" aria-label="燈譜">
+<div class="sheet"><h2>燈譜</h2><p id="bk-p"></p><ul class="goals" id="bk-list"></ul><h3>火色</h3><div class="flames" id="bk-fl" role="radiogroup" aria-label="火色"></div><div class="row"><button data-act="close" class="seal">關閉</button></div></div>
+</section>
+<section class="screen veil" id="s-defeat" aria-label="倒下"><div class="sheet small"><h2>燈滅了</h2><p id="df-p"></p><div class="row"><button data-act="revive" class="seal">重新點燈</button><button data-act="quit" class="plain">回到標題</button></div></div></section>
+<section class="screen veil" id="s-result" aria-label="結算"><div class="sheet result"><div class="rank" id="r-rank"></div><div><h2 id="r-h"></h2><p id="r-p"></p><div id="r-new"></div><dl id="r-list"></dl><div class="row"><button data-act="retry" class="seal">再戰一次</button><button data-act="quit" class="plain">回到標題</button></div></div></div></section>
+<div id="err" role="alert" hidden></div>
+</div>
+<script>
+window.__fail = function (t, d) { var e = document.getElementById('err'); e.hidden = false; e.innerHTML = '<b></b><p></p><button type="button">重新載入</button>'; e.children[0].textContent = t; e.children[1].textContent = d || ''; e.children[2].onclick = function () { location.reload(); }; };
+window.addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') window.__fail('遊戲程式沒有載入', '請確認網路連線，然後重新載入。'); else if (e.message && !window.__ran) window.__fail('遊戲沒有啟動', e.message); }, true);
+window.addEventListener('unhandledrejection', function (e) { if (!window.__ran) window.__fail('遊戲沒有啟動', String(e.reason && e.reason.message || e.reason)); });
+</script>
+<script type="module" src="game.js"></script>
+</body>
+</html>
